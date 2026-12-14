@@ -1,5 +1,7 @@
 # 世界旅行地图
 
+主页访问：[世界旅行地图](https://yuan2quan.github.io/world-travel-map/)
+
 沿用 2026 年 9 月 8 日个人世界足迹分享版。
 
 ## 本地构建
