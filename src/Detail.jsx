@@ -3,10 +3,11 @@ import {civ,civNotes} from './civilizations';
 export const dateLabel=r=>r.when.replace(/^(\d{4})-(\d{2})$/,'$1 年 $2 月')+(r.date_precision==='year'?' 年':'')+(r.frequency==='multiple_unspecified'?' · 多次':'');
 export const daysLabel=d=>d==null?'天数待补充':`${d} 天`;
 const placeRole=p=>p.role==='residence'?'主要居住地':p.role==='transit'?'转机地点':p.role==='mixed_visit_airport'?'含机场出行':p.kind==='region'?'地区／群岛':p.kind==='countrywide'?'全国范围':'到访地点';
-export default function Detail({country,records,recordId,setRecordId,allRecords,countries,onSelect,iso,name}){
+export default function Detail({wishlist,updateWish,country,records,recordId,setRecordId,allRecords,countries,onSelect,iso,name}){
  const [place,setPlace]=useState(null);const panel=useRef();useEffect(()=>{setPlace(null);if(panel.current)panel.current.scrollTop=0},[recordId,iso]);
  const r=records.find(r=>r.id===recordId)||records[0];const c=civ(iso);
  return <aside ref={panel} id="country-detail" className="detail"><div className="detail-head"><h2>{country?.country_zh||name||'选择一个国家'}</h2><span className="iso">{iso?.startsWith('region:')?'':iso}</span></div><div className="civilization-label"><i style={{background:c.color}}/>{c.name}</div>
+  {iso&&!allRecords.some(x=>(x.map_iso3||x.iso3)===iso&&x.kind!=='transit')&&<section className="wish-editor"><h3>未来想去</h3>{wishlist[iso]?<><p className="wish-status">♡ 已加入待去清单</p><label>计划年份<input type="number" min="2026" max="2100" placeholder="时间待定" value={wishlist[iso].year||''} onChange={e=>updateWish(iso,{...wishlist[iso],year:e.target.value})}/></label><label>旅行笔记<textarea rows="5" placeholder="想去的城市、季节、体验，或让你心动的理由…" value={wishlist[iso].note||''} onChange={e=>updateWish(iso,{...wishlist[iso],note:e.target.value})}/></label><small>自动保存到当前浏览器</small><button onClick={()=>updateWish(iso,null)}>移出待去清单</button></>:<button onClick={()=>updateWish(iso,{name:country?.country_zh||name||iso,year:'',note:''})}>♡ 加入待去清单</button>}</section>}
   {records.length>0?<>
    <p className="muted">当前筛选：{records.filter(x=>x.kind==='travel').length} 条旅行记录 · {records.filter(x=>x.kind==='residence').length} 条居住记录{records.some(x=>x.kind==='transit')&&` · ${records.filter(x=>x.kind==='transit').length} 条转机记录`}</p>
    {records.some(x=>x.frequency==='multiple_unspecified')&&<div className="frequency-note">多次到访 · 具体次数未记录<br/>以下按年份汇总，记录条数不代表到访次数。</div>}
